@@ -21,6 +21,7 @@ CREATE TABLE products (
   review_count    INT
 );
 
+
 LOAD DATA INFILE 'C:/ProgramData/MySQL/MySQL Server 8.0/Uploads/apple_products_dataset_100k.csv'
 INTO TABLE products
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
@@ -32,8 +33,6 @@ IGNORE 1 LINES
 SET screen_size = REPLACE(@screen, '"', ''),
 in_stock = (UPPER(@stock) = 'TRUE');
 
-
-SHOW VARIABLES LIKE 'secure_file_priv';
 
 select * from products;
 
