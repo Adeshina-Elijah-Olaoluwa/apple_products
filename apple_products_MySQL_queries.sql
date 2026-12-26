@@ -55,7 +55,9 @@ INSERT INTO dim_model (category, model_name, release_year)
 SELECT DISTINCT category, model_name, release_year
 FROM products_clean;
 
--- created fact listing table 
+select * from dim_model
+
+-- created fact listing table and added corresponding values
 CREATE TABLE fact_listing(
   product_id CHAR(7) PRIMARY KEY,
   model_key INT NOT NULL,
@@ -75,3 +77,24 @@ AND p.model_name <=> m.model_name
 AND p.release_year <=> m.release_year;
 
 select * from fact_listing;
+
+-- created dimension spec table and added corresponding values
+CREATE TABLE dim_spec(
+  specs_key INT AUTO_INCREMENT PRIMARY KEY,
+  color VARCHAR(30), 
+  storage VARCHAR(20), 
+  ram VARCHAR(10), 
+  cpu VARCHAR(50), 
+  gpu VARCHAR(50), 
+  screen_size DECIMAL(4,1), 
+  battery_mAh INT, 
+  weight_grams INT, 
+  dimensions_mm VARCHAR(30),
+  INDEX idx_specs (color, storage, ram, cpu, gpu, screen_size, battery_mAh, weight_grams, dimensions_mm)
+);
+
+INSERT INTO dim_spec (color, storage, ram, cpu, gpu, screen_size, battery_mAh, weight_grams, dimensions_mm)
+SELECT DISTINCT color, storage, ram, cpu, gpu, screen_size, battery_mAh, weight_grams, dimensions_mm
+FROM products_clean;
+
+SELECT * FROM dim_spec;
