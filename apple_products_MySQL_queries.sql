@@ -120,3 +120,50 @@ CREATE TABLE dim_country (
 );
 INSERT INTO dim_country (country_origin)
 SELECT DISTINCT country_origin FROM products_clean;
+
+-- rebuilding the fact table to contain every dimension keys in dimensional tables
+DROP TABLE IF EXISTS fact_listing;
+CREATE TABLE fact_listing (
+  product_id CHAR(7) PRIMARY KEY,
+  model_key INT NOT NULL,
+  specs_key INT NOT NULL,
+  seller_key INT NOT NULL,
+  warranty_key INT NOT NULL,
+  country_key INT NOT NULL,
+  price DECIMAL(10,2),
+  rating DECIMAL(2,1),
+  review_count INT,
+  in_stock BOOLEAN,
+  FOREIGN KEY (model_key) REFERENCES dim_model(model_key),
+  FOREIGN KEY (specs_key) REFERENCES dim_spec(specs_key),
+  FOREIGN KEY (seller_key) REFERENCES dim_seller(seller_key),
+  FOREIGN KEY (warranty_key) REFERENCES dim_warranty(warranty_key),
+  FOREIGN KEY (country_key) REFERENCES dim_country(country_key)
+);
+
+INSERT INTO fact_listing
+SELECT p.product_id, m.model_key, s.specs_key, se.seller_key,
+  w.warranty_key, c.country_key,
+  p.price, p.rating, p.review_count, p.in_stock
+FROM products_clean p
+JOIN dim_model m
+  ON p.category <=> m.category
+ AND p.model_name <=> m.model_name
+ AND p.release_year <=> m.release_year
+JOIN dim_spec s
+  ON p.color <=> s.color
+ AND p.storage <=> s.storage
+ AND p.ram <=> s.ram
+ AND p.cpu <=> s.cpu
+ AND p.gpu <=> s.gpu
+ AND p.screen_size <=> s.screen_size
+ AND p.battery_mAh <=> s.battery_mAh
+ AND p.weight_grams <=> s.weight_grams
+ AND p.dimensions_mm <=> s.dimensions_mm
+JOIN dim_seller se ON p.seller_id <=> se.seller_id
+JOIN dim_warranty w ON p.warranty <=> w.warranty
+JOIN dim_country c ON p.country_origin <=> c.country_origin;
+
+-- checking if the number of items from the fact table matches the original product listing table
+select(select count(*) from products_clean) as clean_rows,
+      (select count(*) from fact_listing) as fact_rows;
