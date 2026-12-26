@@ -27,13 +27,10 @@ INTO TABLE products
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES
-(product_id, category, model_name, release_year, price, rating, color,
- storage, ram, cpu, gpu, @screen, battery_mAh, weight_grams,
- dimensions_mm, warranty, country_origin, seller_id, @stock, review_count)
+()
 SET screen_size = REPLACE(@screen, '"', ''),
 in_stock = (UPPER(@stock) = 'TRUE');
 
 
-select * from products;
-
-
+CREATE TABLE products_clean LIKE products;
+INSERT INTO products_clean SELECT * FROM products;
