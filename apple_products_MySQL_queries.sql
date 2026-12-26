@@ -34,3 +34,44 @@ in_stock = (UPPER(@stock) = 'TRUE');
 
 CREATE TABLE products_clean LIKE products;
 INSERT INTO products_clean SELECT * FROM products;
+
+
+-- checking for duplicate product in the file
+SELECT product_id, count(product_id) as copies
+ from products_clean
+ where product_id > 1
+ group by product_id
+
+
+--  created dimension model table and insert corresponding data values
+CREATE TABLE dim_model(
+  model_key INT AUTO_INCREMENT PRIMARY KEY,
+  category VARCHAR(50),
+  model_name VARCHAR(100),
+  release_year SMALLINT
+);
+
+INSERT INTO dim_model (category, model_name, release_year)
+SELECT DISTINCT category, model_name, release_year
+FROM products_clean;
+
+-- created fact listing table 
+CREATE TABLE fact_listing(
+  product_id CHAR(7) PRIMARY KEY,
+  model_key INT NOT NULL,
+  price DECIMAL(10,2),
+  rating DECIMAL (2, 1),
+  review_count INT,
+  in_stock BOOLEAN,
+  FOREIGN KEY (model_key) REFERENCES dim_model(model_key)
+);
+
+INSERT INTO fact_listing
+select p.product_id, m.model_key, p.price, p.rating, p.review_count, p.in_stock
+FROM products_clean p
+JOIN dim_model m
+ON p.category <=> m.category
+AND p.model_name <=> m.model_name
+AND p.release_year <=> m.release_year;
+
+select * from fact_listing;
