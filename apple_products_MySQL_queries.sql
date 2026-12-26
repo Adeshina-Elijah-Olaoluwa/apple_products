@@ -98,3 +98,25 @@ SELECT DISTINCT color, storage, ram, cpu, gpu, screen_size, battery_mAh, weight_
 FROM products_clean;
 
 SELECT * FROM dim_spec;
+
+-- creating other dimenson table including seller, warranty, and county
+CREATE TABLE dim_seller (
+  seller_key INT AUTO_INCREMENT PRIMARY KEY,
+  seller_id VARCHAR(10)
+);
+INSERT INTO dim_seller (seller_id)
+SELECT DISTINCT seller_id FROM products_clean;
+
+CREATE TABLE dim_warranty (
+  warranty_key INT AUTO_INCREMENT PRIMARY KEY,
+  warranty VARCHAR(20)
+);
+INSERT INTO dim_warranty (warranty)
+SELECT DISTINCT warranty FROM products_clean;
+
+CREATE TABLE dim_country (
+  country_key INT AUTO_INCREMENT PRIMARY KEY,
+  country_origin VARCHAR(60)
+);
+INSERT INTO dim_country (country_origin)
+SELECT DISTINCT country_origin FROM products_clean;
